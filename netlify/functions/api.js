@@ -142,10 +142,10 @@ function buildStats(events, base) {
 function cell(v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
 function buildCsv(events, base) {
   const s = buildStats(events, base);
-  const rows = [['Guest', 'Invite link', 'Visits', 'Opened', 'Date revealed', 'RSVP', 'People', 'Note', 'Last seen']];
+  const rows = [['Guest', 'Invite link', 'Visits', 'Opened', 'Date revealed', 'Last seen']];
   s.guests.forEach(g => rows.push([
     g.name, g.link, g.visits, g.opened ? 'yes' : 'no', g.scratch ? 'yes' : 'no',
-    g.rsvp || 'pending', g.heads, g.note, g.lastSeenISO || ''
+    g.lastSeenISO || ''
   ]));
   return '\uFEFF' + rows.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }

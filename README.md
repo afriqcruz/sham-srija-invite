@@ -43,10 +43,10 @@ data/events.jsonl                   Local event log (created at runtime, never p
 ## Guest dashboard
 
 Sign in at `/dashboard`. Add guests to generate personal links like
-`/?to=Ravi%20Uncle%20%26%20Family`, then copy and send them on WhatsApp. The dashboard shows
-invited / opened counts, a 7-day visit chart, recent activity, a guest table and CSV export.
-The reply / headcount columns remain from the earlier RSVP feature but are now always empty,
-because the RSVP form was removed from the invitation.
+`/?to=Ravi%20Uncle%20%26%20Family`, then copy and send them on WhatsApp. The dashboard is
+password-protected and shows only visit data: invited guests, site visits, opened invitations,
+date reveals, a 7-day visit chart, recent activity, a guest table and CSV export. Reply and
+headcount data are no longer collected or shown.
 
 Guests never log in. The invitation records visits, invitation opens and date reveals. There is
 deliberately **no link to the dashboard from the invitation**.

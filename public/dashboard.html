@@ -43,18 +43,16 @@
 
   <section class="kpis" aria-label="Summary">
     <article class="kpi"><span>Invited</span><b id="kInvited">0</b><small>guests in the list</small></article>
+    <article class="kpi accent"><span>Site visits</span><b id="kVisits">0</b><small>total page opens</small></article>
     <article class="kpi"><span>Opened invite</span><b id="kOpenedLinks">0</b><small>of the invited guests</small></article>
-    <article class="kpi accent"><span>Coming</span><b id="kComing">0</b><small>yes, confirmed</small></article>
-    <article class="kpi"><span>Can't come</span><b id="kDeclined">0</b><small>regretfully declined</small></article>
-    <article class="kpi"><span>Awaiting reply</span><b id="kPending">0</b><small>not responded yet</small></article>
-    <article class="kpi"><span>Expected heads</span><b id="kHeads">0</b><small>people coming</small></article>
+    <article class="kpi"><span>Date revealed</span><b id="kScratched">0</b><small>scratch card completed</small></article>
   </section>
 
   <section class="panels">
     <article class="panel chart-panel">
       <div class="panel-head">
         <div><h2>Invite opens</h2><p>Last 7 days</p></div>
-        <span class="stat-pill"><b id="kVisits">0</b> total visits</span>
+        <span class="stat-pill"><b id="kVisitPill">0</b> total visits</span>
       </div>
       <div class="chart" id="chart" aria-label="Invite opens in the last seven days"></div>
       <p class="micro" id="extraStats"></p>
@@ -70,7 +68,7 @@
 
   <section class="panel guests-panel">
     <div class="panel-head">
-      <div><h2>Guest list</h2><p>Names, links and replies</p></div>
+      <div><h2>Guest list</h2><p>Names, links and visits</p></div>
       <label class="search"><span aria-hidden="true">⌕</span><input id="guestSearch" type="search" placeholder="Search guests" aria-label="Search guests"></label>
     </div>
 
@@ -82,7 +80,7 @@
 
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Guest</th><th>Visit</th><th>Opened</th><th>Date</th><th>Reply</th><th>People</th><th>Last seen</th><th></th></tr></thead>
+        <thead><tr><th>Guest</th><th>Visit</th><th>Opened</th><th>Date</th><th>Last seen</th><th></th></tr></thead>
         <tbody id="guestBody"></tbody>
       </table>
       <p class="empty" id="emptyGuests" hidden>No guests yet. Add a guest above to create a personal invite link.</p>

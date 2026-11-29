@@ -51,15 +51,11 @@
   function render(s) {
     var t = s.totals;
     $('kInvited').textContent = t.invited;
-    $('kOpenedLinks').textContent = t.openedLinks;
-    $('kComing').textContent = t.coming;
-    $('kDeclined').textContent = t.declined;
-    $('kPending').textContent = t.pending;
-    $('kHeads').textContent = t.heads;
     $('kVisits').textContent = t.visits;
+    $('kVisitPill').textContent = t.visits;
+    $('kOpenedLinks').textContent = t.openedLinks;
+    $('kScratched').textContent = t.scratched;
     $('extraStats').textContent =
-      t.opened + ' invitation' + (t.opened === 1 ? '' : 's') + ' opened · ' +
-      t.scratched + ' date' + (t.scratched === 1 ? '' : 's') + ' revealed · ' +
       t.anonymous + ' unattributed visit' + (t.anonymous === 1 ? '' : 's');
 
     var max = Math.max.apply(null, s.daily.map(function (d) { return d.count; }).concat([1]));
@@ -69,8 +65,9 @@
         '<b>' + d.count + '</b><i style="height:' + h + '%"></i><span>' + esc(d.label) + '</span></div>';
     }).join('');
 
-    var labels = { visit: 'Opened link', opened: 'Invitation', scratch: 'Date revealed', rsvp: 'RSVP', guest: 'Added guest' };
-    $('activity').innerHTML = s.recent.length ? s.recent.map(function (a) {
+    var labels = { visit: 'Opened link', opened: 'Invitation', scratch: 'Date revealed', guest: 'Added guest' };
+    var recent = s.recent.filter(function (a) { return a.type !== 'rsvp'; });
+    $('activity').innerHTML = recent.length ? recent.map(function (a) {
       var when = a.ts ? new Date(a.ts).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
       return '<li><span class="tag">' + esc(labels[a.type] || a.type) + '</span>' +
         '<span class="who">' + esc(a.guest || 'Anonymous') + '</span><time>' + esc(when) + '</time></li>';
@@ -85,17 +82,12 @@
     var list = rows.filter(function (g) { return !q || g.name.toLowerCase().indexOf(q) >= 0; });
     $('emptyGuests').hidden = rows.length > 0;
     guestBody.innerHTML = list.map(function (g) {
-      var status = g.rsvp === 'yes' ? 'yes' : g.rsvp === 'no' ? 'no' : 'pending';
-      var statusText = g.rsvp === 'yes' ? 'Coming' : g.rsvp === 'no' ? "Can't come" : 'Pending';
       var when = g.lastSeen ? new Date(g.lastSeen).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
-      var note = g.note ? '<small class="note">' + esc(g.note) + '</small>' : '';
       return '<tr>' +
-        '<td class="name">' + esc(g.name) + note + '</td>' +
+        '<td class="name">' + esc(g.name) + '</td>' +
         '<td>' + g.visits + '</td>' +
         '<td class="' + (g.opened ? 'yes' : 'pending') + '">' + (g.opened ? 'Yes' : '—') + '</td>' +
         '<td class="' + (g.scratch ? 'yes' : 'pending') + '">' + (g.scratch ? 'Seen' : '—') + '</td>' +
-        '<td class="' + status + '">' + statusText + '</td>' +
-        '<td>' + (g.heads ? g.heads : '—') + '</td>' +
         '<td>' + esc(when) + '</td>' +
         '<td><button class="ghost copy" type="button" data-copy="' + esc(g.link) + '">Copy link</button></td>' +
         '</tr>';
