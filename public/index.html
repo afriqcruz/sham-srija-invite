@@ -255,51 +255,6 @@
     </div>
   </section>
 
-  <!-- ============ RSVP ============ -->
-  <section id="rsvp">
-    <div class="wrap rise">
-      <div class="rsvp-card">
-        <p class="eyebrow en" style="justify-content:center">Kindly reply</p>
-        <p class="eyebrow ta" style="justify-content:center"><x-t data-k="rsvpEyebrow">Kindly reply</x-t></p>
-        <h2 class="en">Will you join us?</h2>
-        <h2 class="ta"><x-t data-k="rsvpTitle">Will you join us?</x-t></h2>
-        <p class="rsvp-intro en">Please let us know by 20 December 2026 whether you can be with us on the big day.</p>
-        <p class="rsvp-intro ta"><x-t data-k="rsvpIntro">6 ஜனவரி 2027 அன்று எங்களுடன் இருக்க முடியுமா என தயவுசெய்து தெரிவிக்கவும்.</x-t></p>
-        <form id="rsvpForm" novalidate>
-          <div class="field">
-            <label class="en" for="rsvpName">Your name</label>
-            <label class="ta" for="rsvpName"><x-t data-k="rsvpName">Your name</x-t></label>
-            <input id="rsvpName" name="name" type="text" maxlength="60" autocomplete="name" required>
-          </div>
-          <fieldset class="field">
-            <div class="rsvp-choices">
-              <label class="choice"><input type="radio" name="attending" value="yes" required><span class="en">Joyfully accept</span><span class="ta"><x-t data-k="rsvpYes">Joyfully accept</x-t></span></label>
-              <label class="choice"><input type="radio" name="attending" value="no"><span class="en">Regretfully decline</span><span class="ta"><x-t data-k="rsvpNo">Regretfully decline</x-t></span></label>
-            </div>
-          </fieldset>
-          <div class="field" id="rsvpHeadsField">
-            <label class="en" for="rsvpHeads">How many people?</label>
-            <label class="ta" for="rsvpHeads"><x-t data-k="rsvpHeads">How many people?</x-t></label>
-            <input id="rsvpHeads" name="heads" type="number" min="1" max="20" value="1" inputmode="numeric">
-          </div>
-          <div class="field">
-            <label class="en" for="rsvpNote">Message (optional)</label>
-            <label class="ta" for="rsvpNote"><x-t data-k="rsvpNote">Message (optional)</x-t></label>
-            <textarea id="rsvpNote" name="note" maxlength="200" rows="2"></textarea>
-          </div>
-          <p class="rsvp-error" id="rsvpError" hidden><x-t data-k="rsvpError">Could not send your reply. Please try again.</x-t></p>
-          <button class="btn rsvp-submit" type="submit"><span class="en">Send my reply</span><span class="ta"><x-t data-k="rsvpSubmit">Send my reply</x-t></span></button>
-        </form>
-        <div class="rsvp-done" id="rsvpDone" hidden>
-          <div class="mono-badge" aria-hidden="true">SS</div>
-          <h2 class="en">Thank you!</h2>
-          <h2 class="ta"><x-t data-k="rsvpThanksTitle">Thank you!</x-t></h2>
-          <p class="en">We've noted your reply. See you on 6 January.</p>
-          <p class="ta"><x-t data-k="rsvpThanksBody">We've noted your reply. See you on 6 January.</x-t></p>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
 <div class="toast" id="toast" role="status"></div>

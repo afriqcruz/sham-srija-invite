@@ -77,19 +77,7 @@
       "numSelected": "Number selected",
       "musicOn": "Music on",
       "musicOff": "Music off",
-      "scratchCanvas": "SCRATCH TO REVEAL",
-      "rsvpEyebrow": "Kindly reply",
-      "rsvpTitle": "Will you join us?",
-      "rsvpIntro": "Please let us know by 20 December 2026 whether you can be with us on the big day.",
-      "rsvpName": "Your name",
-      "rsvpYes": "Joyfully accept",
-      "rsvpNo": "Regretfully decline",
-      "rsvpHeads": "How many people?",
-      "rsvpNote": "Message (optional)",
-      "rsvpSubmit": "Send my reply",
-      "rsvpThanksTitle": "Thank you!",
-      "rsvpThanksBody": "We've noted your reply. See you on 6 January.",
-      "rsvpError": "Could not send your reply. Please try again."
+      "scratchCanvas": "SCRATCH TO REVEAL"
     },
     "ta": {
       "gateKicker": "திருமண அழைப்பு",
@@ -148,19 +136,7 @@
       "numSelected": "எண் தேர்ந்தெடுக்கப்பட்டது",
       "musicOn": "இசை",
       "musicOff": "இசை",
-      "scratchCanvas": "நாளைக் காண உராய்ந்து பார்க்கவும்",
-      "rsvpEyebrow": "பதில் தெரிவிக்கவும்",
-      "rsvpTitle": "நீங்கள் வருவீர்களா?",
-      "rsvpIntro": "6 ஜனவரி 2027 அன்று எங்களுடன் இருக்க முடியுமா என தயவுசெய்து தெரிவிக்கவும்.",
-      "rsvpName": "உங்கள் பெயர்",
-      "rsvpYes": "மகிழ்ச்சியுடன் ஏற்றுக்கொள்கிறேன்",
-      "rsvpNo": "வர இயலாததற்கு வருத்தம்",
-      "rsvpHeads": "எத்தனை பேர் வருவார்கள்?",
-      "rsvpNote": "செய்தி (விரும்பினால்)",
-      "rsvpSubmit": "என் பதிலை அனுப்பவும்",
-      "rsvpThanksTitle": "நன்றி!",
-      "rsvpThanksBody": "உங்கள் பதில் பதிவாகிவிட்டது. 6 ஜனவரி அன்று சந்திப்போம்.",
-      "rsvpError": "பதில் அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+      "scratchCanvas": "நாளைக் காண உராய்ந்து பார்க்கவும்"
     }
   };
 
@@ -221,7 +197,7 @@
     });
   });
 
-  /* ---------- tracking + RSVP ---------- */
+  /* ---------- tracking ---------- */
   function sendEvent(type){
     try{
       fetch('/api/event',{
@@ -231,42 +207,6 @@
     }catch(e){}
   }
   sendEvent('visit');
-  (function(){
-    var form=document.getElementById('rsvpForm'), nameEl=document.getElementById('rsvpName');
-    if(!form || !nameEl) return;
-    if(guest) nameEl.value=guest;
-    var err=document.getElementById('rsvpError'), btn=form.querySelector('button[type="submit"]');
-    var headsField=document.getElementById('rsvpHeadsField'), headsEl=document.getElementById('rsvpHeads');
-    var noteEl=document.getElementById('rsvpNote'), choices=form.querySelectorAll('input[name="attending"]');
-    function toggleHeads(){ if(headsField) headsField.hidden=!!form.querySelector('input[name="attending"][value="no"]:checked'); }
-    Array.prototype.forEach.call(choices,function(r){ r.addEventListener('change',toggleHeads); });
-    toggleHeads();
-    form.addEventListener('submit',function(e){
-      e.preventDefault();
-      if(err) err.hidden=true;
-      var attendee=form.querySelector('input[name="attending"]:checked');
-      if(!nameEl.value.trim() || !attendee){ if(err) err.hidden=false; return; }
-      var payload={
-        name:nameEl.value.trim(),
-        attending:attendee.value==='yes',
-        heads:headsEl?headsEl.value:1,
-        note:noteEl?noteEl.value.trim():''
-      };
-      var old=btn.textContent;
-      btn.disabled=true; btn.textContent='…';
-      fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-        .then(function(r){ if(!r.ok) throw new Error('bad response'); return r.json(); })
-        .then(function(){
-          form.hidden=true;
-          var done=document.getElementById('rsvpDone'); if(done) done.hidden=false;
-          var r=form.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2,W<600?10:16);
-        })
-        .catch(function(){
-          btn.disabled=false; btn.textContent=old;
-          if(err) err.hidden=false;
-        });
-    });
-  })();
 
   /* ---------- calendar links ---------- */
   // TODO: confirm the real event end times. The links below use 1 hour for Mass and 2 hours for the Reception.

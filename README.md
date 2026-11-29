@@ -44,12 +44,12 @@ data/events.jsonl                   Local event log (created at runtime, never p
 
 Sign in at `/dashboard`. Add guests to generate personal links like
 `/?to=Ravi%20Uncle%20%26%20Family`, then copy and send them on WhatsApp. The dashboard shows
-invited / opened / coming / declined / pending counts, expected headcount, a 7-day visit chart,
-recent activity, a guest table and CSV export.
+invited / opened counts, a 7-day visit chart, recent activity, a guest table and CSV export.
+The reply / headcount columns remain from the earlier RSVP feature but are now always empty,
+because the RSVP form was removed from the invitation.
 
-Guests never log in. The RSVP form is inline on the invitation, pre-fills the name from the link,
-and records visits, invitation opens, date reveals and replies. There is deliberately **no link
-to the dashboard from the invitation**.
+Guests never log in. The invitation records visits, invitation opens and date reveals. There is
+deliberately **no link to the dashboard from the invitation**.
 
 Locally, data is stored in `data/events.jsonl` with hashed IPs. On Netlify it is stored in
 Netlify Blobs, which survives redeploys. Five wrong passwords trigger a 10-minute lockout.
@@ -84,5 +84,5 @@ Alternative without GitHub: install the Netlify CLI (`npm install -g netlify-cli
 - Palette: ivory `#FDFBF6`, beige `#F3EADA`, deep warm brown `#3E3428`, champagne gold
   `#C2A266` / `#B08D57`.
 - `images/floral-sprig.svg` adds the subtle repeated flourishes; butterflies appear on the cover,
-  scratch reveal and RSVP submission.
+  scratch reveal.
 - The `SS` monogram uses **Great Vibes**.
