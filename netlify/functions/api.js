@@ -155,7 +155,12 @@ exports.handler = async function (event) {
   try {
     if (event.blobs) connectLambda(event);
     const store = getStore(STORE_NAME);
-    const endpoint = String((event.queryStringParameters || {}).endpoint || '');
+    const query = event.queryStringParameters || {};
+    let endpoint = String(query.endpoint || '');
+    if (!endpoint) {
+      const m = String(event.path || '').match(/^\/api\/([^/?]+)/);
+      if (m) { try { endpoint = decodeURIComponent(m[1]); } catch (e) {} }
+    }
     const method = event.httpMethod || 'GET';
     const ip = clientIp(event);
     const getEvents = async () => {

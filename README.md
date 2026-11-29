@@ -26,12 +26,11 @@ public/
   dashboard.html/css/js             Password-protected dashboard UI
   images/                           Photographs and floral sprig
   audio/bg-audio.weba               Background music
+  _redirects                        Netlify fallback routes for /dashboard and /api/*
 server.js                           Local Node server (static files + APIs)
-api/index.js                        Same APIs as one Vercel Serverless Function
-vercel.json                         Vercel output folder, rewrites and headers
-netlify/functions/api.js            Legacy Netlify version (ignored by Vercel)
-netlify.toml                        Legacy Netlify config (ignored by Vercel)
-package.json                        @vercel/blob and legacy @netlify/blobs dependencies
+netlify/functions/api.js            Same APIs running as one Netlify Function
+netlify.toml                        Netlify publish/functions/redirect config
+package.json                        @netlify/blobs dependency for Netlify
 admin-config.json                   Local password + session secret (never published)
 data/events.jsonl                   Local event log (created at runtime, never published)
 ```
@@ -55,35 +54,34 @@ Guests never log in. The invitation records visits, invitation opens and date re
 dialog; only the correct password calls `/api/login` and opens `/dashboard` in the same tab. The
 password is never stored in the frontend code, and guests cannot see any counts.
 
-Locally, data is stored in `data/events.jsonl` with hashed IPs. On Vercel it is stored in a
-private Vercel Blob store, which survives redeploys. Five wrong passwords trigger a 10-minute
-lockout.
+Locally, data is stored in `data/events.jsonl` with hashed IPs. On Netlify it is stored in
+Netlify Blobs, which survives redeploys. Five wrong passwords trigger a 10-minute lockout.
 
-## Deploy to Vercel
+## Deploy to Netlify
 
-1. Push this folder to GitHub.
-2. In Vercel → **Add New → Project** → import the repository.
-3. Vercel reads `vercel.json` automatically: `public/` is the static site, `api/index.js` is the
-   single API function. No build command is needed.
-4. Create a Blob store: **Storage → Blob → Create a store**, then connect it to the project. This
-   adds `BLOB_READ_WRITE_TOKEN` automatically.
-5. In **Project Settings → Environment Variables** add:
+1. Create a GitHub repository from this folder (the `public/` folder is what Netlify publishes).
+2. In Netlify → **Add new site** → **Import an existing project**, choose that repository.
+3. Netlify reads `netlify.toml` automatically: publish = `public`, functions = `netlify/functions`.
+   `public/_redirects` is included as a fallback for `/dashboard` and `/api/*`.
+4. Go to **Site configuration → Environment variables** and add:
    - `DASH_PASSWORD` = `Sham&Srija-2027`
    - `DASH_SECRET` = a long random string (recommended; optional)
-6. Click **Deploy**. The invitation will be at `https://<project>.vercel.app` and the private
-   dashboard at `https://<project>.vercel.app/dashboard`.
+5. Click **Deploy site**. Your invitation will be at `https://<site>.netlify.app` and the private
+   dashboard at `https://<site>.netlify.app/dashboard`.
 
-Important: the Vercel function refuses login until `DASH_PASSWORD` is set, so the dashboard can
-never be left with an old default password in production. Guest data is private; only the signed
-admin cookie can read it. `admin-config.json`, `data/events.jsonl`, `.env` and `.vercel/` are not
-uploaded. If `BLOB_READ_WRITE_TOKEN` is missing, login still works but visit data is not saved.
+Important: the Netlify function refuses login until `DASH_PASSWORD` is set, so the dashboard
+can never be left with the old default password in production. `admin-config.json` and
+`data/events.jsonl` stay outside `public/` and are not uploaded.
+
+Alternative without GitHub: install the Netlify CLI (`npm install -g netlify-cli`), run
+`npm install` in this folder, then `netlify deploy --prod`.
 
 ## Still to confirm before the big day
 
 1. Exact Google Maps share links for both venues (search links are in place for now).
 2. Real event end times — the calendar links currently use 1 hour for Mass and 2 hours for the Reception.
 3. Change the dashboard password if you want a different one (update both `admin-config.json`
-   locally and `DASH_PASSWORD` on Vercel).
+   locally and `DASH_PASSWORD` on Netlify).
 
 ## Design notes
 
