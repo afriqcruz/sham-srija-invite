@@ -10,7 +10,6 @@
     "node": ">=18"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.12",
-    "nodemailer": "^10.6.1"
+    "@netlify/blobs": "^11.1.12"
   }
 }

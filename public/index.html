@@ -263,7 +263,7 @@
 
 </main>
 
-<!-- Admin dialog. Password + email are checked by /api/send-otp, then /api/verify-otp. No secrets are stored in this page. -->
+<!-- Admin password dialog. The password is checked by /api/login; it is never stored in this page. -->
 <div class="adminDialog" id="adminDialog" role="dialog" aria-modal="true" aria-labelledby="adminDialogTitle" hidden>
   <div class="adminCard">
     <button type="button" class="adminClose" id="adminClose" aria-label="Close">×</button>
@@ -272,22 +272,10 @@
     <form id="adminForm" autocomplete="off">
       <label for="adminPass"><x-t data-k="dashPassword">Password</x-t></label>
       <input id="adminPass" type="password" autocomplete="current-password" required>
-
-      <label for="adminEmail"><x-t data-k="dashEmail">Email</x-t></label>
-      <p class="adminHintSmall"><x-t data-k="dashEmailHint">a•••••@gmail.com</x-t></p>
-      <input id="adminEmail" type="email" autocomplete="username" placeholder="a•••••@gmail.com" required>
-      <button type="button" class="adminSend" id="adminSend"><x-t data-k="dashSendOtp">Send OTP</x-t></button>
-
-      <div id="adminOtpWrap" hidden>
-        <label for="adminOtp"><x-t data-k="dashOtp">Verification code</x-t></label>
-        <input id="adminOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-        <button type="button" class="adminResend" id="adminResend"><x-t data-k="dashResend">Resend OTP</x-t></button>
-      </div>
-
       <p class="adminErr" id="adminErr" role="alert" hidden></p>
       <div class="adminActions">
         <button type="button" class="adminCancel" id="adminCancel"><x-t data-k="dashCancel">Cancel</x-t></button>
-        <button type="submit" class="adminSubmit" id="adminSubmit" hidden><x-t data-k="dashVerify">Verify &amp; open</x-t></button>
+        <button type="submit" class="adminSubmit" id="adminSubmit"><x-t data-k="dashOpen">Open dashboard</x-t></button>
       </div>
     </form>
   </div>

@@ -49,33 +49,27 @@ date reveals, a 7-day visit chart, recent activity, a guest table and CSV export
 headcount data are no longer collected or shown.
 
 Guests never log in. The invitation records visits, invitation opens and date reveals. A small
-**Dashboard** button sits below the language selector. It opens a dialog asking for the password
-and your email, then sends a one-time code from your Gmail to your Gmail. Entering the correct
-code sets the signed cookie and opens `/dashboard` in the same tab. No password or code is stored
-in the frontend.
+**Dashboard** button sits below the language selector on the invitation. It opens a password
+dialog; only the correct password calls `/api/login` and opens `/dashboard` in the same tab. The
+password is never stored in the frontend code, and guests cannot see any counts.
 
-Locally the code is printed to the server terminal instead of being emailed. On Netlify it is
-sent through Gmail SMTP and stored only as a short-lived hash in Netlify Blobs. Codes expire in
-5 minutes; five wrong attempts trigger a 10-minute lockout.
+Locally, data is stored in `data/events.jsonl` with hashed IPs. On Netlify it is stored in
+Netlify Blobs, which survives redeploys. Five wrong passwords trigger a 10-minute lockout.
 
 ## Deploy to Netlify
 
 1. Create a GitHub repository from this folder (the `public/` folder is what Netlify publishes).
 2. In Netlify → **Add new site** → **Import an existing project**, choose that repository.
 3. Netlify reads `netlify.toml` automatically: publish = `public`, functions = `netlify/functions`.
-4. Go to **Environment variables** and add:
+4. Go to **Site configuration → Environment variables** and add:
    - `DASH_PASSWORD` = `Sham&Srija-2027`
    - `DASH_SECRET` = a long random string (recommended; optional)
-   - `ADMIN_EMAIL` = `afriqcruz03@gmail.com`
-   - `GMAIL_USER` = `afriqcruz03@gmail.com`
-   - `GMAIL_APP_PASSWORD` = a 16-character Google App Password (enable Google 2-Step
-     Verification, then generate an App Password for Mail). Never paste this into a file or chat.
 5. Click **Deploy site**. Your invitation will be at `https://<site>.netlify.app` and the private
    dashboard at `https://<site>.netlify.app/dashboard`.
 
-Important: the Netlify function refuses to send a code until `DASH_PASSWORD`, `GMAIL_USER` and
-`GMAIL_APP_PASSWORD` are set, so the dashboard can never fall back to password-only login.
-`admin-config.json` and `data/events.jsonl` stay outside `public/` and are not uploaded.
+Important: the Netlify function refuses login until `DASH_PASSWORD` is set, so the dashboard
+can never be left with the old default password in production. `admin-config.json` and
+`data/events.jsonl` stay outside `public/` and are not uploaded.
 
 Alternative without GitHub: install the Netlify CLI (`npm install -g netlify-cli`), run
 `npm install` in this folder, then `netlify deploy --prod`.

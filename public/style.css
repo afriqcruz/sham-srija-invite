@@ -74,7 +74,7 @@ select.lang{-webkit-appearance:none;appearance:none;padding-right:32px;
 }
 .adminBtn svg{width:13px;height:13px;color:var(--wing)}
 .adminBtn:hover{background:#fff;border-color:var(--gold)}
-.adminBtn:focus-visible,.adminClose:focus-visible,.adminCancel:focus-visible,.adminSubmit:focus-visible,.adminSend:focus-visible,.adminResend:focus-visible,.adminCard input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.adminBtn:focus-visible,.adminClose:focus-visible,.adminCancel:focus-visible,.adminSubmit:focus-visible,.adminCard input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 .adminDialog{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
   background:rgba(62,52,40,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
@@ -92,12 +92,6 @@ select.lang{-webkit-appearance:none;appearance:none;padding-right:32px;
 .adminCancel{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .adminSubmit{background:var(--ink);border:1px solid var(--gold);color:var(--paper)}
 .adminSubmit[disabled]{opacity:.6;cursor:wait}
-.adminHintSmall{margin:-3px 0 7px;text-align:left;color:var(--ink-soft);font-size:11px;letter-spacing:.08em}
-.adminSend,.adminResend{width:100%;padding:10px 12px;border-radius:999px;font:700 11px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.adminSend{background:var(--ink);border:1px solid var(--gold);color:var(--paper)}
-.adminResend{margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
-.adminSend[disabled],.adminResend[disabled]{opacity:.6;cursor:wait}
-#adminOtpWrap{margin-top:14px}
 
 /* ---------- gate ---------- */
 .gate{position:fixed;inset:0;z-index:50;perspective:1600px;display:grid;place-items:center}
