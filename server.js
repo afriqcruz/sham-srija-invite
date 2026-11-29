@@ -35,6 +35,7 @@ function loadConfig() {
   if (typeof cfg.password !== 'string' || !cfg.password) cfg.password = 'change-me-2027';
   if (typeof cfg.secret !== 'string' || !cfg.secret) cfg.secret = crypto.randomBytes(32).toString('hex');
   if (typeof cfg.title !== 'string' || !cfg.title) cfg.title = 'Sham & Srija';
+  if (typeof cfg.email !== 'string' || !cfg.email) cfg.email = 'afriqcruz03@gmail.com';
   try { fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2) + '\n'); } catch (e) {}
   return cfg;
 }
@@ -113,6 +114,13 @@ function markFail(req) {
   const ip = clientIp(req), now = Date.now(), r = failed.get(ip) || { count: 0, until: now + 10 * 60 * 1000 };
   if (r.until < now) { r.count = 0; r.until = now + 10 * 60 * 1000; }
   r.count++; failed.set(ip, r);
+}
+
+/* Local OTP: printed to the terminal instead of emailing, for easy testing. */
+const pendingOtps = new Map();
+function makeOtp() { return String(crypto.randomInt(0, 1000000)).padStart(6, '0'); }
+function otpHash(req, code) {
+  return crypto.createHash('sha256').update(String(code) + '|' + clientIp(req) + '|' + CFG.secret).digest('hex');
 }
 
 /* ---------- HTTP helpers ---------- */
@@ -252,14 +260,37 @@ const server = http.createServer(async function (req, res) {
   try { urlPath = decodeURIComponent(u.pathname); }
   catch (e) { send(res, 400, 'Bad request'); return; }
 
-  if (urlPath === '/api/login' && req.method === 'POST') {
+  if (urlPath === '/api/send-otp' && req.method === 'POST') {
     if (lockedOut(req)) { json(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' }); return; }
     let body = {};
     try { body = await readJson(req); } catch (e) { json(res, 400, { error: 'Invalid request' }); return; }
-    if (String(body.password || '') !== CFG.password) {
-      markFail(req); json(res, 401, { error: 'Incorrect password' }); return;
+    const emailOk = String(body.email || '').trim().toLowerCase() === String(CFG.email || '').trim().toLowerCase();
+    if (String(body.password || '') !== CFG.password || !emailOk) {
+      markFail(req); json(res, 401, { error: emailOk ? 'Incorrect password' : 'Check the email and try again.' }); return;
     }
+    const otp = makeOtp();
+    pendingOtps.set(clientIp(req), { hash: otpHash(req, otp), expires: Date.now() + 5 * 60 * 1000, attempts: 0 });
+    console.log('\n=== DASHBOARD OTP: ' + otp + ' (expires in 5 minutes) ===\n');
     failed.delete(clientIp(req));
+    json(res, 200, { ok: true, devOtp: otp });
+    return;
+  }
+
+  if (urlPath === '/api/verify-otp' && req.method === 'POST') {
+    const ip = clientIp(req), pending = pendingOtps.get(ip);
+    if (!pending || pending.expires < Date.now()) {
+      pendingOtps.delete(ip); json(res, 401, { error: 'The code expired. Request a new one.' }); return;
+    }
+    if (pending.attempts >= 5) { json(res, 429, { error: 'Too many attempts. Try again in 10 minutes.' }); return; }
+    let body = {};
+    try { body = await readJson(req); } catch (e) { json(res, 400, { error: 'Invalid request' }); return; }
+    const code = String(body.otp || '').replace(/\D/g, '').slice(0, 6);
+    if (otpHash(req, code) !== pending.hash) {
+      pending.attempts++;
+      if (pending.attempts >= 5) markFail(req);
+      json(res, 401, { error: 'Incorrect code' }); return;
+    }
+    pendingOtps.delete(ip);
     send(res, 200, JSON.stringify({ ok: true }), {
       'Content-Type': 'application/json; charset=utf-8',
       'Set-Cookie': 'ss_admin=' + makeToken() + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400'

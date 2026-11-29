@@ -94,23 +94,57 @@
     }).join('');
   }
 
+  function loginErrorFrom(status, data) {
+    if (status === 429) return 'Too many attempts. Try again in 10 minutes.';
+    if (status === 503) return 'Email is not configured yet.';
+    var msg = (data && data.error) || '';
+    if (/expired/i.test(msg)) return 'The code expired. Request a new one.';
+    if (/email/i.test(msg)) return 'Check the email and try again.';
+    if (/password/i.test(msg)) return 'Incorrect password';
+    if (/code/i.test(msg)) return 'Incorrect code';
+    return 'Could not sign in. Please try again.';
+  }
+  async function sendOtp() {
+    loginError.hidden = true;
+    var pwd = $('pwd').value, email = $('email').value;
+    if (!pwd) { setLogin('Enter the password'); return; }
+    if (!email) { setLogin('Check the email and try again.'); return; }
+    var btn = $('sendOtpBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      var r = await request('/api/send-otp?endpoint=send-otp', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pwd, email: email })
+      });
+      if (!r.ok) { setLogin(loginErrorFrom(r.status, r.data)); return; }
+      $('otpWrap').hidden = false; $('verifyBtn').hidden = false;
+      if (r.data && r.data.devOtp) $('otp').value = r.data.devOtp;
+      $('otp').focus();
+    } catch (err) { setLogin('Could not reach the server'); }
+    finally { btn.disabled = false; btn.textContent = 'Send OTP'; }
+  }
+  $('sendOtpBtn').addEventListener('click', sendOtp);
+  $('resendOtpBtn').addEventListener('click', sendOtp);
+
   $('loginForm').addEventListener('submit', async function (e) {
     e.preventDefault();
+    if ($('verifyBtn').hidden) return;
     loginError.hidden = true;
     try {
-      var r = await request('/api/login?endpoint=login', {
+      var r = await request('/api/verify-otp?endpoint=verify-otp', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: $('pwd').value })
+        body: JSON.stringify({ otp: $('otp').value })
       });
-      if (r.ok) { $('pwd').value = ''; load(); }
-      else setLogin((r.data && r.data.error) || 'Could not sign in');
+      if (r.ok) { $('otp').value = ''; $('pwd').value = ''; load(); }
+      else { $('otp').value = ''; setLogin(loginErrorFrom(r.status, r.data)); }
     } catch (err) { setLogin('Could not reach the server'); }
   });
 
   $('refreshBtn').addEventListener('click', load);
   $('logoutBtn').addEventListener('click', async function () {
     try { await request('/api/logout?endpoint=logout', { method: 'POST' }); } catch (e) {}
-    rows = []; setLogin();
+    rows = [];
+    $('otpWrap').hidden = true; $('verifyBtn').hidden = true; $('otp').value = ''; $('email').value = '';
+    setLogin();
   });
 
   $('addGuestForm').addEventListener('submit', async function (e) {

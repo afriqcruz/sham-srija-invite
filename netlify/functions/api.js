@@ -1,4 +1,5 @@
 const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 const { connectLambda, getStore } = require('@netlify/blobs');
 
 /* Netlify deployment of the wedding dashboard.
@@ -8,6 +9,9 @@ const { connectLambda, getStore } = require('@netlify/blobs');
 const STORE_NAME = 'sham-srija';
 const PASSWORD = process.env.DASH_PASSWORD || '';
 const SECRET = process.env.DASH_SECRET || (PASSWORD ? crypto.createHash('sha256').update(PASSWORD).digest('hex') : '');
+const ADMIN_EMAIL = String(process.env.ADMIN_EMAIL || 'afriqcruz03@gmail.com').trim().toLowerCase();
+const GMAIL_USER = String(process.env.GMAIL_USER || '').trim();
+const GMAIL_APP_PASSWORD = String(process.env.GMAIL_APP_PASSWORD || '').trim();
 
 function header(headers, name) {
   const h = headers || {};
@@ -67,6 +71,23 @@ function cookieValue(event, name) {
   try { return decodeURIComponent(part.slice(name.length + 1)); } catch (e) { return part.slice(name.length + 1); }
 }
 function isAuthed(event) { return !!SECRET && validToken(cookieValue(event, 'ss_admin')); }
+
+/* ---------- email OTP ---------- */
+function makeOtp() { return String(crypto.randomInt(0, 1000000)).padStart(6, '0'); }
+function otpHash(code, ip) {
+  return crypto.createHash('sha256').update(String(code) + '|' + String(ip) + '|' + SECRET).digest('hex');
+}
+function sameHash(a, b) {
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+function gmailTransport() {
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) return null;
+  return nodemailer.createTransport({
+    host: 'smtp.gmail.com', port: 587, secure: false,
+    auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD }
+  });
+}
 
 /* ---------- stats ---------- */
 function isoDate(ts) {
@@ -171,21 +192,60 @@ exports.handler = async function (event) {
 
     if (endpoint === 'session' && method === 'GET') return json(200, { auth: isAuthed(event) });
 
-    if (endpoint === 'login' && method === 'POST') {
+    if (endpoint === 'send-otp' && method === 'POST') {
       if (!PASSWORD) return json(503, { error: 'Set the DASH_PASSWORD environment variable in Netlify.' });
+      const body = parseBody(event);
       const fails = (await store.get('loginFails', { type: 'json' })) || {};
       const rec = fails[ip] || { count: 0, until: 0 };
       if (rec.until > Date.now() && rec.count >= 5) return json(429, { error: 'Too many attempts. Try again in 10 minutes.' });
-      const body = parseBody(event);
-      if (String(body.password || '') !== PASSWORD) {
+      const emailOk = String(body.email || '').trim().toLowerCase() === ADMIN_EMAIL;
+      if (String(body.password || '') !== PASSWORD || !emailOk) {
         if (!rec.until || rec.until < Date.now()) { rec.count = 0; rec.until = Date.now() + 10 * 60 * 1000; }
         rec.count++;
         fails[ip] = rec;
         await store.setJSON('loginFails', fails);
-        return json(401, { error: 'Incorrect password' });
+        return json(401, { error: emailOk ? 'Incorrect password' : 'Check the email and try again.' });
+      }
+      const transport = gmailTransport();
+      if (!transport) return json(503, { error: 'Email is not configured. Add GMAIL_USER and GMAIL_APP_PASSWORD in Netlify.' });
+      const otp = makeOtp(), key = 'otp:' + hashIp(ip);
+      await store.setJSON(key, { hash: otpHash(otp, ip), expires: Date.now() + 5 * 60 * 1000, attempts: 0 });
+      try {
+        await transport.sendMail({
+          from: '"Sham & Srija" <' + GMAIL_USER + '>',
+          to: ADMIN_EMAIL,
+          subject: 'Your dashboard verification code',
+          text: 'Your dashboard verification code is ' + otp + '. It expires in 5 minutes.'
+        });
+      } catch (e) {
+        await store.delete(key);
+        return json(502, { error: 'Could not send the code. Please try again.' });
       }
       delete fails[ip];
       await store.setJSON('loginFails', fails);
+      return json(200, { ok: true });
+    }
+
+    if (endpoint === 'verify-otp' && method === 'POST') {
+      const key = 'otp:' + hashIp(ip);
+      const pending = await store.get(key, { type: 'json' });
+      if (!pending || !pending.hash || Number(pending.expires) < Date.now()) {
+        if (pending) await store.delete(key);
+        return json(401, { error: 'The code expired. Request a new one.' });
+      }
+      if (Number(pending.attempts) >= 5) return json(429, { error: 'Too many attempts. Try again in 10 minutes.' });
+      const otp = String(parseBody(event).otp || '').replace(/\D/g, '').slice(0, 6);
+      if (!sameHash(otpHash(otp, ip), pending.hash)) {
+        pending.attempts = Number(pending.attempts || 0) + 1;
+        await store.setJSON(key, pending);
+        if (pending.attempts >= 5) {
+          const fails = (await store.get('loginFails', { type: 'json' })) || {};
+          fails[ip] = { count: 5, until: Date.now() + 10 * 60 * 1000 };
+          await store.setJSON('loginFails', fails);
+        }
+        return json(401, { error: 'Incorrect code' });
+      }
+      await store.delete(key);
       const cookie = 'ss_admin=' + makeToken() + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400' + secureFlag(event);
       return json(200, { ok: true }, { 'Set-Cookie': cookie });
     }

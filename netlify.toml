@@ -21,6 +21,16 @@
   status = 200
 
 [[redirects]]
+  from = "/api/send-otp"
+  to = "/.netlify/functions/api?endpoint=send-otp"
+  status = 200
+
+[[redirects]]
+  from = "/api/verify-otp"
+  to = "/.netlify/functions/api?endpoint=verify-otp"
+  status = 200
+
+[[redirects]]
   from = "/api/logout"
   to = "/.netlify/functions/api?endpoint=logout"
   status = 200

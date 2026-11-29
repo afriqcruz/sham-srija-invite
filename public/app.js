@@ -88,7 +88,19 @@
       "dashBusy": "Signing in…",
       "dashWrong": "Incorrect password",
       "dashTooMany": "Too many attempts. Try again in 10 minutes.",
-      "dashFail": "Could not sign in. Please try again."
+      "dashFail": "Could not sign in. Please try again.",
+      "dashEmail": "Email",
+      "dashEmailHint": "a•••••@gmail.com",
+      "dashSendOtp": "Send OTP",
+      "dashResend": "Resend OTP",
+      "dashOtp": "Verification code",
+      "dashVerify": "Verify & open",
+      "dashSending": "Sending…",
+      "dashOtpSent": "Code sent. Check your mail.",
+      "dashOtpWrong": "Incorrect code",
+      "dashExpired": "The code expired. Request a new one.",
+      "dashEmailWrong": "Check the email and try again.",
+      "dashMailNotSet": "Email is not configured yet."
     },
     "ta": {
       "gateKicker": "திருமண அழைப்பு",
@@ -158,7 +170,19 @@
       "dashBusy": "உள்நுழைய…",
       "dashWrong": "தவறான கடவுச்சொல்",
       "dashTooMany": "அதிக முயற்சிகள். 10 நிமிடங்கள் காத்திருக்கவும்.",
-      "dashFail": "உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
+      "dashFail": "உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.",
+      "dashEmail": "மின்னஞ்சல்",
+      "dashEmailHint": "a•••••@gmail.com",
+      "dashSendOtp": "குறியீட்டை அனுப்பு",
+      "dashResend": "மீண்டும் அனுப்பு",
+      "dashOtp": "சரிபார்ப்பு குறியீடு",
+      "dashVerify": "சரிபார்த்துத் திற",
+      "dashSending": "அனுப்புகிறது…",
+      "dashOtpSent": "குறியீடு அனுப்பப்பட்டது. மின்னஞ்சலைப் பார்க்கவும்.",
+      "dashOtpWrong": "தவறான குறியீடு",
+      "dashExpired": "குறியீடு காலாவதியானது. புதியது கேட்கவும்.",
+      "dashEmailWrong": "மின்னஞ்சலைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+      "dashMailNotSet": "மின்னஞ்சல் இன்னும் அமைக்கப்படவில்லை."
     }
   };
 
@@ -538,17 +562,22 @@
   gate.addEventListener('click',function(e){ if(e.target===gate||e.target.closest('.half')) openGate(); });
   addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && !gate.classList.contains('open') && document.activeElement===document.body){ e.preventDefault(); openGate(); } });
 
-  /* ---------- password-gated dashboard button ---------- */
+  /* ---------- password + email OTP dashboard button ---------- */
   (function(){
     var btn=document.getElementById('adminBtn'),
         dialog=document.getElementById('adminDialog'),
         form=document.getElementById('adminForm'),
-        input=document.getElementById('adminPass'),
-        err=document.getElementById('adminErr'),
+        pass=document.getElementById('adminPass'),
+        email=document.getElementById('adminEmail'),
+        otp=document.getElementById('adminOtp'),
+        otpWrap=document.getElementById('adminOtpWrap'),
+        sendBtn=document.getElementById('adminSend'),
+        resendBtn=document.getElementById('adminResend'),
         submit=document.getElementById('adminSubmit'),
+        err=document.getElementById('adminErr'),
         closeBtn=document.getElementById('adminClose'),
         cancelBtn=document.getElementById('adminCancel');
-    if(!btn||!dialog||!form||!input||!submit) return;
+    if(!btn||!dialog||!form||!pass||!email||!otp||!sendBtn||!submit) return;
     var lastFocus=null, errKey='', busy=false;
 
     function showError(key){
@@ -561,19 +590,62 @@
         if(on) root.classList.add('locked'); else root.classList.remove('locked');
       }
     }
+    function reset(){
+      form.reset(); showError('');
+      otpWrap.hidden=true; submit.hidden=true; sendBtn.hidden=false;
+      busy=false; sendBtn.disabled=false; resendBtn.disabled=false;
+      sendBtn.textContent=T('dashSendOtp'); resendBtn.textContent=T('dashResend'); submit.textContent=T('dashVerify');
+      closeBtn.setAttribute('aria-label',T('dashClose'));
+    }
     function open(){
       lastFocus=document.activeElement;
-      form.reset(); showError('');
-      busy=false; submit.disabled=false; submit.textContent=T('dashOpen');
-      closeBtn.setAttribute('aria-label',T('dashClose'));
-      dialog.hidden=false; syncLock(true);
-      try{ input.focus(); }catch(e){}
+      reset(); dialog.hidden=false; syncLock(true);
+      try{ pass.focus(); }catch(e){}
     }
     function closeDialog(){
       dialog.hidden=true; syncLock(false);
       if(lastFocus && lastFocus.focus) try{ lastFocus.focus(); }catch(e){}
     }
     function go(){ location.assign('/dashboard'); }
+    function errorFrom(status, data){
+      if(status===429) return 'dashTooMany';
+      if(status===503) return 'dashMailNotSet';
+      var msg=(data&&data.error)||'';
+      if(/expired/i.test(msg)) return 'dashExpired';
+      if(/email/i.test(msg)) return 'dashEmailWrong';
+      if(/password/i.test(msg)) return 'dashWrong';
+      if(/code/i.test(msg)) return 'dashOtpWrong';
+      return 'dashFail';
+    }
+    function post(url, body){
+      return fetch(url,{
+        method:'POST', credentials:'same-origin',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(body)
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(d){ return {ok:r.ok,status:r.status,data:d}; });
+      });
+    }
+    function sendCode(){
+      if(busy) return;
+      if(!pass.value){ showError('dashWrong'); pass.focus(); return; }
+      if(!email.value){ showError('dashEmailWrong'); email.focus(); return; }
+      busy=true; sendBtn.disabled=true; resendBtn.disabled=true;
+      sendBtn.textContent=T('dashSending'); showError('');
+      post('/api/send-otp?endpoint=send-otp',{password:pass.value,email:email.value})
+        .then(function(r){
+          busy=false; sendBtn.disabled=false; resendBtn.disabled=false; sendBtn.textContent=T('dashSendOtp');
+          if(!r.ok){ showError(errorFrom(r.status,r.data)); return; }
+          otpWrap.hidden=false; submit.hidden=false; showError('');
+          try{ toast(T('dashOtpSent')); }catch(e){}
+          if(r.data && r.data.devOtp) otp.value=r.data.devOtp;
+          try{ otp.focus(); }catch(e){}
+        })
+        .catch(function(){
+          busy=false; sendBtn.disabled=false; resendBtn.disabled=false; sendBtn.textContent=T('dashSendOtp');
+          showError('dashFail');
+        });
+    }
 
     btn.addEventListener('click',function(){
       // A browser that is already signed in goes straight to the dashboard.
@@ -585,6 +657,8 @@
       }catch(e){ open(); }
     });
 
+    sendBtn.addEventListener('click',sendCode);
+    resendBtn.addEventListener('click',sendCode);
     closeBtn.addEventListener('click',closeDialog);
     cancelBtn.addEventListener('click',closeDialog);
     dialog.addEventListener('click',function(e){ if(e.target===dialog) closeDialog(); });
@@ -592,30 +666,26 @@
       if(!dialog.hidden && e.key==='Escape'){ e.preventDefault(); closeDialog(); }
     });
     document.addEventListener('langchange',function(){
-      submit.textContent=T('dashOpen');
+      sendBtn.textContent=T('dashSendOtp');
+      resendBtn.textContent=T('dashResend');
+      submit.textContent=T('dashVerify');
       closeBtn.setAttribute('aria-label',T('dashClose'));
       if(errKey) showError(errKey);
     });
 
     form.addEventListener('submit',function(e){
       e.preventDefault();
-      if(busy) return;
-      if(!input.value){ showError('dashWrong'); input.focus(); return; }
-      busy=true; submit.disabled=true; submit.textContent=T('dashBusy'); showError('');
-      function done(){ busy=false; submit.disabled=false; submit.textContent=T('dashOpen'); }
-      try{
-        fetch('/api/login?endpoint=login',{
-          method:'POST', credentials:'same-origin',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({password:input.value})
-        }).then(function(r){
+      if(busy || submit.hidden) return;
+      if(!otp.value){ showError('dashOtpWrong'); otp.focus(); return; }
+      busy=true; submit.disabled=true; showError('');
+      post('/api/verify-otp?endpoint=verify-otp',{otp:otp.value})
+        .then(function(r){
           if(r.ok){ go(); return; }
-          if(r.status===401) showError('dashWrong');
-          else if(r.status===429) showError('dashTooMany');
-          else showError('dashFail');
-          input.value=''; input.focus(); done();
-        }).catch(function(){ showError('dashFail'); done(); });
-      }catch(e){ showError('dashFail'); done(); }
+          busy=false; submit.disabled=false; otp.value='';
+          try{ otp.focus(); }catch(e){}
+          showError(errorFrom(r.status,r.data));
+        })
+        .catch(function(){ busy=false; submit.disabled=false; showError('dashFail'); });
     });
   })();
 
