@@ -3,13 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "description": "Bilingual wedding invitation with a private guest dashboard",
-  "scripts": {
-    "start": "node server.js"
-  },
   "engines": {
     "node": ">=18"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.12"
+    "@vercel/blob": "^2.9.0"
   }
 }
