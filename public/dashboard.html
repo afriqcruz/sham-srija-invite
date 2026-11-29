@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Guest Dashboard · Sham &amp; Srija</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400&family=Mulish:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section class="login-wrap" id="loginView">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="mono" aria-hidden="true">SS</div>
+    <p class="kicker">Private</p>
+    <h1>Guest dashboard</h1>
+    <p class="sub">Sham &amp; Srija · 06.01.2027</p>
+    <label for="pwd">Dashboard password</label>
+    <input id="pwd" name="password" type="password" required autocomplete="current-password" placeholder="Enter password">
+    <p class="error" id="loginError" hidden></p>
+    <button class="primary" type="submit">Sign in</button>
+    <p class="foot">Only you should see this page.</p>
+  </form>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<main class="shell" id="appView" hidden>
+  <header class="topbar">
+    <div>
+      <p class="kicker">Private · Sham &amp; Srija</p>
+      <h1>Guest dashboard</h1>
+    </div>
+    <div class="top-actions">
+      <button class="ghost" id="refreshBtn" type="button">Refresh</button>
+      <a class="ghost" id="exportBtn" href="/api/export.csv">Export CSV</a>
+      <button class="ghost" id="logoutBtn" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Summary">
+    <article class="kpi"><span>Invited</span><b id="kInvited">0</b><small>guests in the list</small></article>
+    <article class="kpi"><span>Opened invite</span><b id="kOpenedLinks">0</b><small>of the invited guests</small></article>
+    <article class="kpi accent"><span>Coming</span><b id="kComing">0</b><small>yes, confirmed</small></article>
+    <article class="kpi"><span>Can't come</span><b id="kDeclined">0</b><small>regretfully declined</small></article>
+    <article class="kpi"><span>Awaiting reply</span><b id="kPending">0</b><small>not responded yet</small></article>
+    <article class="kpi"><span>Expected heads</span><b id="kHeads">0</b><small>people coming</small></article>
+  </section>
+
+  <section class="panels">
+    <article class="panel chart-panel">
+      <div class="panel-head">
+        <div><h2>Invite opens</h2><p>Last 7 days</p></div>
+        <span class="stat-pill"><b id="kVisits">0</b> total visits</span>
+      </div>
+      <div class="chart" id="chart" aria-label="Invite opens in the last seven days"></div>
+      <p class="micro" id="extraStats"></p>
+    </article>
+
+    <article class="panel">
+      <div class="panel-head">
+        <div><h2>Recent activity</h2><p>Latest events</p></div>
+      </div>
+      <ul class="activity" id="activity"></ul>
+    </article>
+  </section>
+
+  <section class="panel guests-panel">
+    <div class="panel-head">
+      <div><h2>Guest list</h2><p>Names, links and replies</p></div>
+      <label class="search"><span aria-hidden="true">⌕</span><input id="guestSearch" type="search" placeholder="Search guests" aria-label="Search guests"></label>
+    </div>
+
+    <form class="add-guest" id="addGuestForm">
+      <input id="newGuest" type="text" maxlength="60" placeholder="Add guest name, e.g. Ravi Uncle & Family" aria-label="Guest name" required>
+      <button class="primary" type="submit">Add guest &amp; create link</button>
+      <span class="msg" id="addGuestMsg" role="status"></span>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Guest</th><th>Visit</th><th>Opened</th><th>Date</th><th>Reply</th><th>People</th><th>Last seen</th><th></th></tr></thead>
+        <tbody id="guestBody"></tbody>
+      </table>
+      <p class="empty" id="emptyGuests" hidden>No guests yet. Add a guest above to create a personal invite link.</p>
+    </div>
+  </section>
+
+  <p class="page-foot">Personal invite links look like <code>.../?to=Ravi%20Uncle%20%26%20Family</code>. Send them on WhatsApp to track who opened the invitation.</p>
+</main>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

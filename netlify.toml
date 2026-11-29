@@ -1,0 +1,25 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# Pretty URL for the private dashboard page.
+[[redirects]]
+  from = "/dashboard"
+  to = "/dashboard.html"
+  status = 200
+
+# Send all dashboard API calls to the single Netlify Function.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api?endpoint=:splat"
+  status = 200
+
+[[headers]]
+  for = "/dashboard.html"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-store"

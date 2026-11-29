@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>J. Srija Peeris &amp; G. Sham Rayen · Wedding Invitation</title>
+<meta name="description" content="You are invited to the wedding of J. Srija Peeris and G. Sham Rayen · Wednesday, 6 January 2027, 10:00 AM · St. Thomas Church, Virapandiyanpattinam">
+<meta property="og:title" content="J. Srija Peeris &amp; G. Sham Rayen · Wedding Invitation">
+<meta property="og:description" content="Wednesday, 6 January 2027, 10:00 AM · Holy Nuptial Mass at St. Thomas Church, Virapandiyanpattinam. Two souls change to hearts. Tap to open your invitation.">
+<meta property="og:type" content="website">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;1,6..96,400;1,6..96,500&family=Pinyon+Script&family=Mulish:wght@400;500;700&family=Noto+Serif+Tamil:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><i class="day"></i><i class="dusk"></i><i class="sun"></i><i class="glints"></i></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<select class="lang" id="lang" aria-label="Choose language / மொழி">
+  <option value="en">English</option>
+  <option value="ta">தமிழ்</option>
+</select>
+
+<!-- Background music is the supplied local audio file. -->
+<button class="music" id="music" type="button" aria-pressed="false" aria-label="Background music">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span id="musicLabel">Music</span>
+</button>
+<audio id="bgAudio" src="audio/bg-audio.weba" loop preload="none" aria-hidden="true"></audio>
+
+<!-- ============ GATE ============ -->
+<div class="gate" id="gate" role="dialog" aria-label="Wedding invitation cover">
+  <canvas id="motes" aria-hidden="true"></canvas>
+  <div class="half l">
+    <svg class="veins" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100 50 C70 20 40 10 0 6 M100 50 C65 40 35 42 0 40 M100 50 C70 70 40 85 0 96" fill="none" stroke="#C2A266" stroke-width=".25"/></svg>
+  </div>
+  <div class="half r">
+    <svg class="veins" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C30 20 60 10 100 6 M0 50 C35 40 65 42 100 40 M0 50 C30 70 60 85 100 96" fill="none" stroke="#C2A266" stroke-width=".25"/></svg>
+  </div>
+  <div class="gate-content">
+    <p class="gate-guest en" id="guestEn" hidden></p>
+    <p class="gate-guest ta" id="guestTa" hidden></p>
+    <p class="gate-kicker en">Wedding Invitation</p>
+    <p class="gate-kicker ta"><x-t data-k="gateKicker">Wedding Invitation</x-t></p>
+    <h1 class="gate-names"><span class="ink">Sham<span class="amp">weds</span>Srija</span></h1>
+    <div class="seal-wrap">
+      <svg class="seal-ring" viewBox="0 0 160 160" aria-hidden="true"><circle id="sealRing" cx="80" cy="80" r="74"/></svg>
+      <button class="seal" id="seal" type="button" aria-label="Open the invitation"><span>SS</span></button>
+    </div>
+    <p class="gate-hint en">Tap the seal to open</p>
+    <p class="gate-hint ta"><x-t data-k="gateHint">Tap the seal to open</x-t></p>
+    <p class="gate-date">06 · 01 · 2027</p>
+    <p class="gate-left" id="gateLeft" hidden><b id="gateDays"></b><span class="en">days to go</span><span class="ta"><x-t data-k="days">Days</x-t></span></p>
+  </div>
+</div>
+
+<main>
+  <!-- ============ HERO / PHOTO ============ -->
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="verse en">
+          <svg width="26" height="40" viewBox="0 0 14 22" aria-hidden="true"><path d="M6 0h2v6h6v2H8v14H6V8H0V6h6z" fill="#C2A266"/></svg>
+          <span><x-t data-k="verse">Love is patient, love is kind… Love never fails.</x-t> — <x-t data-k="verseRef">1 Corinthians 13:4–8</x-t></span>
+        </p>
+        <p class="verse ta">
+          <svg width="26" height="40" viewBox="0 0 14 22" aria-hidden="true"><path d="M6 0h2v6h6v2H8v14H6V8H0V6h6z" fill="#C2A266"/></svg>
+          <span><x-t data-k="verse">அன்பு பொறுமையுள்ளது; அன்பு இரக்கமுள்ளது… அன்பு ஒருபோதும் தோல்வியடையாது.</x-t> — <x-t data-k="verseRef">1 கொரிந்தியர் 13:4–8</x-t></span>
+        </p>
+        <h2 class="names" aria-label="Sham weds Srija">
+          <span class="n">Sham</span>
+          <span class="amp" aria-hidden="true">weds</span>
+          <span class="n n2">Srija</span>
+        </h2>
+        <a class="scroll-cue en" href="#invitation"><i></i>Read the invitation</a>
+        <a class="scroll-cue ta" href="#invitation"><i></i><x-t data-k="scrollCue">Read the invitation</x-t></a>
+      </div>
+      <figure class="hero-photo names-art">
+        <img src="images/img1-names.png" alt="Sham weds Srija" width="1024" height="1536" style="aspect-ratio:1024/1536;object-fit:contain;object-position:50% 40%">
+      </figure>
+    </div>
+  </header>
+
+  <!-- ============ INVITATION / OUR STORY ============ -->
+  <section class="invite" id="invitation">
+    <div class="wrap rise">
+      <p class="eyebrow en" style="justify-content:center">Our Story</p>
+      <p class="eyebrow ta" style="justify-content:center"><x-t data-k="storyEyebrow">Our Story</x-t></p>
+      <h2 class="en">Two souls change to hearts.</h2>
+      <h2 class="ta"><x-t data-k="tagline">இரண்டு ஆத்மாக்கள் இதயங்களாக மாறுகின்றன.</x-t></h2>
+      <p class="lede en" style="font:italic 400 clamp(20px,3.6vw,26px)/1.5 var(--f-display);color:var(--ink)">With the blessings of our families, we joyfully invite you to celebrate the beginning of our new life together.</p>
+      <p class="lede ta" style="font:400 17px/2 var(--f-tamil);color:var(--ink)"><x-t data-k="welcome">எங்கள் குடும்பங்களின் ஆசீர்வாதத்துடன், எங்கள் புதிய வாழ்க்கையின் தொடக்கத்தை கொண்டாட உங்களை மகிழ்ச்சியுடன் அழைக்கிறோம்.</x-t></p>
+      <p class="blessing-list en">Every love story begins with a moment. Ours has grown through faith, friendship and the love of two families. As we step into marriage, your prayers and presence would mean everything to us.</p>
+      <p class="blessing-list ta"><x-t data-k="story">ஒவ்வொரு காதல் கதையும் ஒரு தருணத்தில் தொடங்குகிறது. எங்கள் கதை விசுவாசம், நட்பு மற்றும் இரண்டு குடும்பங்களின் அன்பால் வளர்ந்தது. நாங்கள் திருமணத்தில் அடியெடுக்கும்போது, உங்கள் பிரார்த்தனையும் வருகையும் எங்களுக்கு மிகவும் அர்த்தமுள்ளதாக இருக்கும்.</x-t></p>
+
+      <div class="couple-row">
+        <div class="person">
+          <p class="kind en" style="font:700 11px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--wing)">Groom</p>
+          <p class="kind ta" style="font:600 13px/1.2 var(--f-tamil);letter-spacing:0;color:var(--wing)"><x-t data-k="groomLabel">Groom</x-t></p>
+          <h3 class="en">G. Sham Rayen</h3>
+          <h3 class="ta"><x-t data-k="groomName">G. Sham Rayen</x-t></h3>
+          <p class="parents en"><span><x-t data-k="sonLabel">Son of</x-t></span>Mr. A. Glaster P. Rayen (Late) &amp; Mrs. C. Primine Lobo</p>
+          <p class="parents ta" style="font-family:var(--f-tamil);font-style:normal;font-size:16px"><span style="font-family:var(--f-tamil);letter-spacing:0;font-size:13px"><x-t data-k="sonLabel">மகன்</x-t></span><x-t data-k="groomParents">Mr. A. Glaster P. Rayen (Late) &amp; Mrs. C. Primine Lobo</x-t></p>
+        </div>
+        <div class="with en">with</div>
+        <div class="with ta"><x-t data-k="with">with</x-t></div>
+        <div class="person">
+          <p class="kind en" style="font:700 11px/1 var(--f-body);letter-spacing:.24em;text-transform:uppercase;color:var(--wing)">Bride</p>
+          <p class="kind ta" style="font:600 13px/1.2 var(--f-tamil);letter-spacing:0;color:var(--wing)"><x-t data-k="brideLabel">Bride</x-t></p>
+          <h3 class="en">J. Srija Peeris</h3>
+          <h3 class="ta"><x-t data-k="brideName">J. Srija Peeris</x-t></h3>
+          <p class="parents en"><span><x-t data-k="daughterLabel">Daughter of</x-t></span>Mr. P. Jaykanth Peeris &amp; Mrs. J. Thanuja V. Rayee</p>
+          <p class="parents ta" style="font-family:var(--f-tamil);font-style:normal;font-size:16px"><span style="font-family:var(--f-tamil);letter-spacing:0;font-size:13px"><x-t data-k="daughterLabel">மகள்</x-t></span><x-t data-k="brideParents">Mr. P. Jaykanth Peeris &amp; Mrs. J. Thanuja V. Rayee</x-t></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCRATCH ============ -->
+  <section class="reveal-sec" id="save-date">
+    <div class="wrap">
+      <p class="eyebrow en" style="justify-content:center">Save the date</p>
+      <p class="eyebrow ta" style="justify-content:center"><x-t data-k="saveEyebrow">Save the date</x-t></p>
+      <h2 class="en">Scratch to find the day</h2>
+      <h2 class="ta"><x-t data-k="scratchTitle">Scratch to find the day</x-t></h2>
+      <div class="scratch" id="scratch">
+        <div class="scratch-under">
+          <span class="day en">Wednesday</span><span class="day ta"><x-t data-k="weddingDay">Wednesday</x-t></span>
+          <span class="num">06</span>
+          <span class="month en">January 2027</span><span class="month ta"><x-t data-k="monthYear">January 2027</x-t></span>
+          <span class="hr en">Holy Nuptial Mass at 10:00 AM</span><span class="hr ta"><x-t data-k="scratchHr">Holy Nuptial Mass at 10:00 AM</x-t></span>
+        </div>
+        <canvas id="scratchCv" aria-label="Scratch card. Drag across it to reveal the wedding date." role="img"></canvas>
+      </div>
+      <p class="scratch-hint en" id="scratchHintEn">Drag your finger across the card</p>
+      <p class="scratch-hint ta" id="scratchHintTa"><x-t data-k="scratchHint">Drag your finger across the card</x-t></p>
+    </div>
+  </section>
+
+  <!-- ============ COUNTDOWN ============ -->
+  <section id="countdown">
+    <div class="wrap count-grid rise">
+      <div>
+        <p class="eyebrow en">Countdown</p>
+        <p class="eyebrow ta"><x-t data-k="countEyebrow">Countdown</x-t></p>
+        <h2 class="en">The Big Day Is Coming!</h2>
+        <h2 class="ta"><x-t data-k="countTitle">The Big Day Is Coming!</x-t></h2>
+        <div class="clock" id="clock" aria-live="off">
+          <div class="unit"><b id="cd-d">00</b><span class="en">Days</span><span class="ta"><x-t data-k="days">Days</x-t></span></div>
+          <div class="unit"><b id="cd-h">00</b><span class="en">Hours</span><span class="ta"><x-t data-k="hours">Hours</x-t></span></div>
+          <div class="unit"><b id="cd-m">00</b><span class="en">Minutes</span><span class="ta"><x-t data-k="minutes">Minutes</x-t></span></div>
+          <div class="unit"><b id="cd-s">00</b><span class="en">Seconds</span><span class="ta"><x-t data-k="seconds">Seconds</x-t></span></div>
+        </div>
+        <p class="count-done" id="cd-done" hidden><span class="en">Today is the day. Praise the Lord.</span><span class="ta"><x-t data-k="countDone">Today is the day. Praise the Lord.</x-t></span></p>
+      </div>
+      <figure class="hands">
+        <img src="images/big-day.jpeg" alt="Couple photograph for The Big Day Is Coming" width="1600" height="914" loading="lazy" style="aspect-ratio:1600/914;object-fit:cover;object-position:50% 56%">
+        <figcaption class="en">A moment of love, a promise for life</figcaption>
+        <figcaption class="ta"><x-t data-k="handsCap">A moment of love, a promise for life</x-t></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ EVENTS ============ -->
+  <section id="day">
+    <div class="wrap rise">
+      <p class="eyebrow en">The day</p>
+      <p class="eyebrow ta"><x-t data-k="dayEyebrow">The day</x-t></p>
+      <h2 class="en">Wednesday, 6 January 2027</h2>
+      <h2 class="ta"><x-t data-k="dayTitle">Wednesday, 6 January 2027</x-t></h2>
+
+      <div class="tickets">
+        <article class="ticket notch">
+          <div class="time"><b>10:00</b><span class="en">AM</span><span class="ta"><x-t data-k="am">AM</x-t></span></div>
+          <div class="body">
+            <p class="kind en">Holy Nuptial Mass</p>
+            <p class="kind ta"><x-t data-k="massName">Holy Nuptial Mass</x-t></p>
+            <h3 class="en">St. Thomas Church, Virapandiyanpattinam</h3>
+            <h3 class="ta"><x-t data-k="massVenue">St. Thomas Church, Virapandiyanpattinam</x-t></h3>
+            <!-- TODO: replace with the exact Google Maps link when provided. -->
+            <div class="actions">
+              <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=St.%20Thomas%20Church%2C%20Virapandiyanpattinam" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+                <span class="en">Directions</span><span class="ta"><x-t data-k="directions">Directions</x-t></span></a>
+              <a class="btn ghost" id="calChurch" href="#" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z" fill="currentColor"/></svg>
+                <span class="en">Add to calendar</span><span class="ta"><x-t data-k="addCal">Add to calendar</x-t></span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="ticket notch">
+          <div class="time"><b>12:00</b><span class="en">PM</span><span class="ta"><x-t data-k="pm">PM</x-t></span></div>
+          <div class="body">
+            <p class="kind en">Wedding Reception</p>
+            <p class="kind ta"><x-t data-k="receptionName">Wedding Reception</x-t></p>
+            <h3 class="en">Carmel Mahal, Virapandiyanpattinam</h3>
+            <h3 class="ta"><x-t data-k="receptionVenue">Carmel Mahal, Virapandiyanpattinam</x-t></h3>
+            <!-- TODO: replace with the exact Google Maps link when provided. -->
+            <div class="actions">
+              <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Carmel%20Mahal%2C%20Virapandiyanpattinam" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+                <span class="en">Directions</span><span class="ta"><x-t data-k="directions">Directions</x-t></span></a>
+              <a class="btn ghost" id="calReception" href="#" target="_blank" rel="noopener">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2zM5 9h14v11H5z" fill="currentColor"/></svg>
+                <span class="en">Add to calendar</span><span class="ta"><x-t data-k="addCal">Add to calendar</x-t></span></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <section id="gallery">
+    <div class="wrap rise">
+      <p class="eyebrow en">Our Moments</p>
+      <p class="eyebrow ta"><x-t data-k="galEyebrow">Our Moments</x-t></p>
+      <h2 class="en">A Celebration of Love</h2>
+      <h2 class="ta"><x-t data-k="galTitle">A Celebration of Love</x-t></h2>
+      <div class="gallery">
+        <div class="track" id="track" tabindex="0" aria-label="Photo gallery">
+          <figure class="slide"><div class="ph"><img src="images/im1.jpeg" alt="Couple photograph — Our Moments" width="1024" height="1536" loading="lazy"></div>
+            <figcaption class="en">Our Moments</figcaption><figcaption class="ta"><x-t data-k="cap1">Our Moments</x-t></figcaption></figure>
+          <figure class="slide"><div class="ph"><img src="images/im2.jpeg" alt="Couple photograph — Together Forever" width="1024" height="1536" loading="lazy"></div>
+            <figcaption class="en">Together Forever</figcaption><figcaption class="ta"><x-t data-k="cap2">Together Forever</x-t></figcaption></figure>
+          <figure class="slide"><div class="ph"><img src="images/im3.jpeg" alt="Couple photograph — A Promise of Love" width="1087" height="1447" loading="lazy"></div>
+            <figcaption class="en">A Promise of Love</figcaption><figcaption class="ta"><x-t data-k="cap3">A Promise of Love</x-t></figcaption></figure>
+        </div>
+        <div class="g-nav">
+          <button type="button" id="gPrev" aria-label="Previous photo">‹</button>
+          <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+          <button type="button" id="gNext" aria-label="Next photo">›</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GUEST NOTE ============ -->
+  <section>
+    <div class="wrap rise">
+      <div class="note-card">
+        <div class="mono-badge" id="adminBadge" aria-hidden="true">SS</div>
+        <div>
+          <h2 class="en" id="dearEn">Dear Guest</h2>
+          <h2 class="ta" id="dearTa"><x-t data-k="dearGuest">Dear Guest</x-t></h2>
+          <p class="en">Your prayers and presence mean the world to us. Please join us with your family and friends as we celebrate the beginning of our beautiful journey together before God. We look forward to sharing our happiness, creating wonderful memories and receiving your love and blessings.</p>
+          <p class="ta"><x-t data-k="letterBody">Your prayers and presence mean the world to us. Please join us with your family and friends as we celebrate the beginning of our beautiful journey together before God. We look forward to sharing our happiness, creating wonderful memories and receiving your love and blessings.</x-t></p>
+          <p class="sign en">With love, Sham &amp; Srija.</p>
+          <p class="sign ta"><x-t data-k="signOff">With love, Sham &amp; Srija.</x-t></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RSVP ============ -->
+  <section id="rsvp">
+    <div class="wrap rise">
+      <div class="rsvp-card">
+        <p class="eyebrow en" style="justify-content:center">Kindly reply</p>
+        <p class="eyebrow ta" style="justify-content:center"><x-t data-k="rsvpEyebrow">Kindly reply</x-t></p>
+        <h2 class="en">Will you join us?</h2>
+        <h2 class="ta"><x-t data-k="rsvpTitle">Will you join us?</x-t></h2>
+        <p class="rsvp-intro en">Please let us know by 20 December 2026 whether you can be with us on the big day.</p>
+        <p class="rsvp-intro ta"><x-t data-k="rsvpIntro">6 ஜனவரி 2027 அன்று எங்களுடன் இருக்க முடியுமா என தயவுசெய்து தெரிவிக்கவும்.</x-t></p>
+        <form id="rsvpForm" novalidate>
+          <div class="field">
+            <label class="en" for="rsvpName">Your name</label>
+            <label class="ta" for="rsvpName"><x-t data-k="rsvpName">Your name</x-t></label>
+            <input id="rsvpName" name="name" type="text" maxlength="60" autocomplete="name" required>
+          </div>
+          <fieldset class="field">
+            <div class="rsvp-choices">
+              <label class="choice"><input type="radio" name="attending" value="yes" required><span class="en">Joyfully accept</span><span class="ta"><x-t data-k="rsvpYes">Joyfully accept</x-t></span></label>
+              <label class="choice"><input type="radio" name="attending" value="no"><span class="en">Regretfully decline</span><span class="ta"><x-t data-k="rsvpNo">Regretfully decline</x-t></span></label>
+            </div>
+          </fieldset>
+          <div class="field" id="rsvpHeadsField">
+            <label class="en" for="rsvpHeads">How many people?</label>
+            <label class="ta" for="rsvpHeads"><x-t data-k="rsvpHeads">How many people?</x-t></label>
+            <input id="rsvpHeads" name="heads" type="number" min="1" max="20" value="1" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label class="en" for="rsvpNote">Message (optional)</label>
+            <label class="ta" for="rsvpNote"><x-t data-k="rsvpNote">Message (optional)</x-t></label>
+            <textarea id="rsvpNote" name="note" maxlength="200" rows="2"></textarea>
+          </div>
+          <p class="rsvp-error" id="rsvpError" hidden><x-t data-k="rsvpError">Could not send your reply. Please try again.</x-t></p>
+          <button class="btn rsvp-submit" type="submit"><span class="en">Send my reply</span><span class="ta"><x-t data-k="rsvpSubmit">Send my reply</x-t></span></button>
+        </form>
+        <div class="rsvp-done" id="rsvpDone" hidden>
+          <div class="mono-badge" aria-hidden="true">SS</div>
+          <h2 class="en">Thank you!</h2>
+          <h2 class="ta"><x-t data-k="rsvpThanksTitle">Thank you!</x-t></h2>
+          <p class="en">We've noted your reply. See you on 6 January.</p>
+          <p class="ta"><x-t data-k="rsvpThanksBody">We've noted your reply. See you on 6 January.</x-t></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
