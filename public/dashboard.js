@@ -39,9 +39,9 @@
   }
   async function load() {
     try {
-      var session = await request('/api/session');
+      var session = await request('/api/session?endpoint=session');
       if (!session.ok || !session.data || !session.data.auth) { setLogin(); return; }
-      var r = await request('/api/stats');
+      var r = await request('/api/stats?endpoint=stats');
       if (!r.ok) return;
       render(r.data);
       setApp();
@@ -98,7 +98,7 @@
     e.preventDefault();
     loginError.hidden = true;
     try {
-      var r = await request('/api/login', {
+      var r = await request('/api/login?endpoint=login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password: $('pwd').value })
       });
@@ -109,7 +109,7 @@
 
   $('refreshBtn').addEventListener('click', load);
   $('logoutBtn').addEventListener('click', async function () {
-    try { await request('/api/logout', { method: 'POST' }); } catch (e) {}
+    try { await request('/api/logout?endpoint=logout', { method: 'POST' }); } catch (e) {}
     rows = []; setLogin();
   });
 
@@ -119,7 +119,7 @@
     msg.textContent = '';
     if (!name) return;
     try {
-      var r = await request('/api/guests', {
+      var r = await request('/api/guests?endpoint=guests', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: name })
       });

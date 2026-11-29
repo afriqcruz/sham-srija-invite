@@ -222,7 +222,7 @@
   /* ---------- tracking ---------- */
   function sendEvent(type){
     try{
-      fetch('/api/event',{
+      fetch('/api/event?endpoint=event',{
         method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify({type:type,guest:guest,lang:root.lang}), keepalive:true
       }).catch(function(){});
@@ -578,7 +578,7 @@
     btn.addEventListener('click',function(){
       // A browser that is already signed in goes straight to the dashboard.
       try{
-        fetch('/api/session',{credentials:'same-origin'})
+        fetch('/api/session?endpoint=session',{credentials:'same-origin'})
           .then(function(r){ return r.ok?r.json():{auth:false}; })
           .then(function(d){ if(d&&d.auth) go(); else open(); })
           .catch(open);
@@ -604,7 +604,7 @@
       busy=true; submit.disabled=true; submit.textContent=T('dashBusy'); showError('');
       function done(){ busy=false; submit.disabled=false; submit.textContent=T('dashOpen'); }
       try{
-        fetch('/api/login',{
+        fetch('/api/login?endpoint=login',{
           method:'POST', credentials:'same-origin',
           headers:{'Content-Type':'application/json'},
           body:JSON.stringify({password:input.value})
