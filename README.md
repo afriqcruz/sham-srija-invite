@@ -48,8 +48,10 @@ password-protected and shows only visit data: invited guests, site visits, opene
 date reveals, a 7-day visit chart, recent activity, a guest table and CSV export. Reply and
 headcount data are no longer collected or shown.
 
-Guests never log in. The invitation records visits, invitation opens and date reveals. There is
-deliberately **no link to the dashboard from the invitation**.
+Guests never log in. The invitation records visits, invitation opens and date reveals. A small
+**Dashboard** button sits below the language selector on the invitation. It opens a password
+dialog; only the correct password calls `/api/login` and opens `/dashboard` in the same tab. The
+password is never stored in the frontend code, and guests cannot see any counts.
 
 Locally, data is stored in `data/events.jsonl` with hashed IPs. On Netlify it is stored in
 Netlify Blobs, which survives redeploys. Five wrong passwords trigger a 10-minute lockout.

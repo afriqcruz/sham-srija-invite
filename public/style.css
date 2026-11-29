@@ -61,6 +61,38 @@ select.lang{-webkit-appearance:none;appearance:none;padding-right:32px;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%233E3428' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 13px center}
 
+/* ---------- password-gated dashboard button ---------- */
+.adminBtn{
+  position:fixed;z-index:71;
+  top:calc(56px + env(safe-area-inset-top,0px));
+  right:calc(12px + env(safe-area-inset-right,0px));
+  display:inline-flex;align-items:center;gap:7px;
+  font:600 11px/1 var(--f-body);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink);background:rgba(253,251,246,.85);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(194,162,102,.45);border-radius:999px;
+  padding:7px 11px;cursor:pointer;
+}
+.adminBtn svg{width:13px;height:13px;color:var(--wing)}
+.adminBtn:hover{background:#fff;border-color:var(--gold)}
+.adminBtn:focus-visible,.adminClose:focus-visible,.adminCancel:focus-visible,.adminSubmit:focus-visible,.adminCard input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.adminDialog{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+  background:rgba(62,52,40,.48);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.adminCard{position:relative;width:min(360px,100%);padding:30px 28px 26px;text-align:center;
+  background:var(--paper);border:1px solid rgba(194,162,102,.55);border-radius:6px;
+  box-shadow:0 30px 70px -30px rgba(62,52,40,.75)}
+.adminClose{position:absolute;top:8px;right:11px;border:0;background:transparent;color:var(--ink-soft);font-size:22px;line-height:1;cursor:pointer}
+.adminHint{margin:7px 0 18px;color:var(--ink-soft);font-size:13px}
+.adminCard label{display:block;text-align:left;font:600 11px/1 var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px}
+.adminCard input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:15px/1 var(--f-body);outline:none}
+.adminCard input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(194,162,102,.18)}
+.adminErr{margin:10px 0 0;color:#9B3B2E;font-size:12px}
+.adminActions{display:flex;gap:10px;margin-top:18px}
+.adminActions button{flex:1;padding:11px 12px;border-radius:999px;font:700 11px/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.adminCancel{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.adminSubmit{background:var(--ink);border:1px solid var(--gold);color:var(--paper)}
+.adminSubmit[disabled]{opacity:.6;cursor:wait}
+
 /* ---------- gate ---------- */
 .gate{position:fixed;inset:0;z-index:50;perspective:1600px;display:grid;place-items:center}
 .gate .half{

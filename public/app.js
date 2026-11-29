@@ -77,7 +77,18 @@
       "numSelected": "Number selected",
       "musicOn": "Music on",
       "musicOff": "Music off",
-      "scratchCanvas": "SCRATCH TO REVEAL"
+      "scratchCanvas": "SCRATCH TO REVEAL",
+      "dashBtn": "Dashboard",
+      "dashTitle": "Admin access",
+      "dashHint": "Enter the dashboard password.",
+      "dashPassword": "Password",
+      "dashCancel": "Cancel",
+      "dashOpen": "Open dashboard",
+      "dashClose": "Close",
+      "dashBusy": "Signing in…",
+      "dashWrong": "Incorrect password",
+      "dashTooMany": "Too many attempts. Try again in 10 minutes.",
+      "dashFail": "Could not sign in. Please try again."
     },
     "ta": {
       "gateKicker": "திருமண அழைப்பு",
@@ -136,7 +147,18 @@
       "numSelected": "எண் தேர்ந்தெடுக்கப்பட்டது",
       "musicOn": "இசை",
       "musicOff": "இசை",
-      "scratchCanvas": "நாளைக் காண உராய்ந்து பார்க்கவும்"
+      "scratchCanvas": "நாளைக் காண உராய்ந்து பார்க்கவும்",
+      "dashBtn": "டாஷ்போர்டு",
+      "dashTitle": "நிர்வாக அணுகல்",
+      "dashHint": "டாஷ்போர்டு கடவுச்சொல்லை உள்ளிடவும்.",
+      "dashPassword": "கடவுச்சொல்",
+      "dashCancel": "ரத்து",
+      "dashOpen": "டாஷ்போர்டைத் திற",
+      "dashClose": "மூடு",
+      "dashBusy": "உள்நுழைய…",
+      "dashWrong": "தவறான கடவுச்சொல்",
+      "dashTooMany": "அதிக முயற்சிகள். 10 நிமிடங்கள் காத்திருக்கவும்.",
+      "dashFail": "உள்நுழைய முடியவில்லை. மீண்டும் முயற்சிக்கவும்."
     }
   };
 
@@ -516,15 +538,84 @@
   gate.addEventListener('click',function(e){ if(e.target===gate||e.target.closest('.half')) openGate(); });
   addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ') && !gate.classList.contains('open') && document.activeElement===document.body){ e.preventDefault(); openGate(); } });
 
-  /* ---------- private dashboard shortcut (5 quick taps on the SS badge) ---------- */
+  /* ---------- password-gated dashboard button ---------- */
   (function(){
-    var badge=document.getElementById('adminBadge');
-    if(!badge) return;
-    var taps=0, reset;
-    badge.addEventListener('click',function(){
-      taps++; clearTimeout(reset);
-      reset=setTimeout(function(){ taps=0; },3000);
-      if(taps>=5){ taps=0; window.open('/dashboard','_blank','noopener'); }
+    var btn=document.getElementById('adminBtn'),
+        dialog=document.getElementById('adminDialog'),
+        form=document.getElementById('adminForm'),
+        input=document.getElementById('adminPass'),
+        err=document.getElementById('adminErr'),
+        submit=document.getElementById('adminSubmit'),
+        closeBtn=document.getElementById('adminClose'),
+        cancelBtn=document.getElementById('adminCancel');
+    if(!btn||!dialog||!form||!input||!submit) return;
+    var lastFocus=null, errKey='', busy=false;
+
+    function showError(key){
+      errKey=key||'';
+      err.textContent=errKey?T(errKey):'';
+      err.hidden=!errKey;
+    }
+    function syncLock(on){
+      if(gate && gate.classList.contains('gone')){
+        if(on) root.classList.add('locked'); else root.classList.remove('locked');
+      }
+    }
+    function open(){
+      lastFocus=document.activeElement;
+      form.reset(); showError('');
+      busy=false; submit.disabled=false; submit.textContent=T('dashOpen');
+      closeBtn.setAttribute('aria-label',T('dashClose'));
+      dialog.hidden=false; syncLock(true);
+      try{ input.focus(); }catch(e){}
+    }
+    function closeDialog(){
+      dialog.hidden=true; syncLock(false);
+      if(lastFocus && lastFocus.focus) try{ lastFocus.focus(); }catch(e){}
+    }
+    function go(){ location.assign('/dashboard'); }
+
+    btn.addEventListener('click',function(){
+      // A browser that is already signed in goes straight to the dashboard.
+      try{
+        fetch('/api/session',{credentials:'same-origin'})
+          .then(function(r){ return r.ok?r.json():{auth:false}; })
+          .then(function(d){ if(d&&d.auth) go(); else open(); })
+          .catch(open);
+      }catch(e){ open(); }
+    });
+
+    closeBtn.addEventListener('click',closeDialog);
+    cancelBtn.addEventListener('click',closeDialog);
+    dialog.addEventListener('click',function(e){ if(e.target===dialog) closeDialog(); });
+    document.addEventListener('keydown',function(e){
+      if(!dialog.hidden && e.key==='Escape'){ e.preventDefault(); closeDialog(); }
+    });
+    document.addEventListener('langchange',function(){
+      submit.textContent=T('dashOpen');
+      closeBtn.setAttribute('aria-label',T('dashClose'));
+      if(errKey) showError(errKey);
+    });
+
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(busy) return;
+      if(!input.value){ showError('dashWrong'); input.focus(); return; }
+      busy=true; submit.disabled=true; submit.textContent=T('dashBusy'); showError('');
+      function done(){ busy=false; submit.disabled=false; submit.textContent=T('dashOpen'); }
+      try{
+        fetch('/api/login',{
+          method:'POST', credentials:'same-origin',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({password:input.value})
+        }).then(function(r){
+          if(r.ok){ go(); return; }
+          if(r.status===401) showError('dashWrong');
+          else if(r.status===429) showError('dashTooMany');
+          else showError('dashFail');
+          input.value=''; input.focus(); done();
+        }).catch(function(){ showError('dashFail'); done(); });
+      }catch(e){ showError('dashFail'); done(); }
     });
   })();
 
