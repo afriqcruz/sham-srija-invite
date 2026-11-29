@@ -9,9 +9,40 @@
   status = 200
 
 # Send all dashboard API calls to the single Netlify Function.
+# Explicit routes are used so the endpoint query value is always preserved.
 [[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/api?endpoint=:splat"
+  from = "/api/session"
+  to = "/.netlify/functions/api?endpoint=session"
+  status = 200
+
+[[redirects]]
+  from = "/api/login"
+  to = "/.netlify/functions/api?endpoint=login"
+  status = 200
+
+[[redirects]]
+  from = "/api/logout"
+  to = "/.netlify/functions/api?endpoint=logout"
+  status = 200
+
+[[redirects]]
+  from = "/api/stats"
+  to = "/.netlify/functions/api?endpoint=stats"
+  status = 200
+
+[[redirects]]
+  from = "/api/export.csv"
+  to = "/.netlify/functions/api?endpoint=export.csv"
+  status = 200
+
+[[redirects]]
+  from = "/api/guests"
+  to = "/.netlify/functions/api?endpoint=guests"
+  status = 200
+
+[[redirects]]
+  from = "/api/event"
+  to = "/.netlify/functions/api?endpoint=event"
   status = 200
 
 [[headers]]
