@@ -196,6 +196,7 @@ section::before{
 .eyebrow.ta{letter-spacing:.04em;font-size:14px;text-transform:none}
 h2{font:italic 400 clamp(36px,7vw,64px)/1.05 var(--f-display);margin:0 0 20px;text-wrap:balance}
 h2.ta{font:600 clamp(26px,5vw,40px)/1.35 var(--f-tamil);font-style:normal}
+.tagline{white-space:pre-line}
 .lede{color:var(--ink-soft);max-width:58ch;margin:0}
 
 /* ---------- hero ---------- */
